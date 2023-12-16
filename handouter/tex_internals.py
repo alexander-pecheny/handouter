@@ -24,12 +24,12 @@ GREYTEXT_LANGS = {
     "uz": "{} саволга тарқатма материал",
 }
 
-TIKZBOX_START = r"""{\centering
+TIKZBOX_START = r"""{<CENTERING><FONTSIZE>
 """
 
 TIKZBOX_INNER = r"""
 \begin{tikzpicture}
-\node[box, minimum width=<QWIDTH>\linewidth<TEXTWIDTH>, align=center] {<CONTENTS>};
+\node[box, minimum width=<QWIDTH>\linewidth<TEXTWIDTH><ALIGN>] {<CONTENTS>};
 \end{tikzpicture}
 """.strip()
 

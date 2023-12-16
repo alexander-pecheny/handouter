@@ -29,14 +29,22 @@ def write_file(filepath, contents):
 
 
 class HandoutGenerator:
-    RESERVED_WORDS = ["image", "for_question", "columns", "rows", "resize_image"]
+    RESERVED_WORDS = [
+        "image",
+        "for_question",
+        "columns",
+        "rows",
+        "resize_image",
+        "font_size",
+        "no_center",
+    ]
 
     def __init__(self, args):
         self.args = args
         self.blocks = [HEADER]
 
     def wrap_val(self, key, val):
-        if key in ("columns", "rows"):
+        if key in ("columns", "rows", "font_size", "no_center"):
             return int(val.strip())
         if key in ("resize_image",):
             return float(val.strip())
@@ -58,7 +66,7 @@ class HandoutGenerator:
                 else:
                     text.append(line.strip())
             if text:
-                block_dict["text"] = "\n".join(text)
+                block_dict["text"] = "\linebreak\n".join(text)
             result.append(block_dict)
         return result
 
@@ -67,35 +75,56 @@ class HandoutGenerator:
             "<GREYTEXT>", GREYTEXT_LANGS[self.args.lang].format(question_num)
         )
 
-    def make_tikzbox(self, contents, qwidth, textwidth):
-        return TIKZBOX_INNER.replace("<CONTENTS>", contents).replace(
-            "<QWIDTH>", str(qwidth)
-        ).replace(
-            "<TEXTWIDTH>", textwidth
+    def make_tikzbox(self, block):
+        if block.get("no_center"):
+            align = ""
+        else:
+            align = ", align=center"
+        return (
+            TIKZBOX_INNER.replace("<CONTENTS>", block["contents"])
+            .replace("<QWIDTH>", str(block["qwidth"]))
+            .replace("<TEXTWIDTH>", block["textwidth"])
+            .replace("<ALIGN>", align)
         )
 
-    def generate_regular_block(self, block):
+    def generate_regular_block(self, block_):
+        block = block_.copy()
         if bool(block.get("image")) == bool(block.get("text")):
             print(
                 f"error in block {block}: exactly one of (image, text) should be present",
                 file=sys.stderr,
             )
             sys.exit(1)
-        qwidth = round(0.96 / block["columns"], 2)
+        block["qwidth"] = round(0.96 / block["columns"], 2)
         rows = []
         if block.get("image"):
             img_qwidth = block.get("resize_image") or 1.0
             imgwidth = IMGWIDTH.replace("<QWIDTH>", str(img_qwidth))
-            contents = IMG.replace("<IMGPATH>", block["image"]).replace(
+            block["contents"] = IMG.replace("<IMGPATH>", block["image"]).replace(
                 "<IMGWIDTH>", imgwidth
             )
         else:
-            contents = block["text"]
-        textwidth = ", text width=<QWIDTH>\linewidth-16pt".replace("<QWIDTH>", str(qwidth))
+            block["contents"] = block["text"]
+        block["textwidth"] = ", text width=<QWIDTH>\linewidth-16pt".replace(
+            "<QWIDTH>", str(block["qwidth"])
+        )
+        if block.get("no_center"):
+            block["centering"] = ""
+        else:
+            block["centering"] = "\\centering"
+        if block.get("font_size"):
+            fs = block["font_size"]
+            block["fontsize"] = "\\fontsize{FSpt}{LHpt}\\selectfont".replace(
+                "FS", str(fs)
+            ).replace("LH", str(fs + 2))
+        else:
+            block["fontsize"] = ""
         for _ in range(block.get("rows") or 1):
             row = (
-                TIKZBOX_START
-                + "\n".join([self.make_tikzbox(contents, qwidth, textwidth)] * block["columns"])
+                TIKZBOX_START.replace("<CENTERING>", block["centering"]).replace(
+                    "<FONTSIZE>", block["fontsize"]
+                )
+                + "\n".join([self.make_tikzbox(block)] * block["columns"])
                 + TIKZBOX_END
             )
             rows.append(row)
