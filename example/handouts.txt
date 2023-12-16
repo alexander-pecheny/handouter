@@ -1,12 +1,18 @@
-for_question: 13
+for_question: 12
 ---
 columns: 3
-rows: 3
+rows: 1
 no_center: 1
 Есть у меня шестёрка слуг,
 Проворных, удалых,
 И всё, что вижу я вокруг, —
 Всё знаю я от них.
+---
+for_question: 13
+---
+columns: 3
+rows: 2
+д******
 ---
 for_question: 25
 ---
@@ -17,5 +23,5 @@ rows: 3
 for_question: 31
 ---
 columns: 2
-rows: 3
+rows: 2
 image: ovsch4_002.png

@@ -5,11 +5,14 @@ HEADER = r"""
 \usepackage{fontspec}
 \usepackage{xcolor}
 \usepackage{tikz}
+\usepackage[document]{ragged2e}
 \setmainfont{Arial}
 \begin{document}
 \fontsize{14pt}{16pt}\selectfont
 \setlength\parindent{0pt}
 \tikzstyle{box}=[draw, dashed, rectangle, inner sep=8pt]
+\raggedright
+\raggedbottom
 """.strip()
 
 GREYTEXT = r"""{\fontsize{9pt}{11pt}\selectfont \textcolor{gray}{<GREYTEXT>}}"""
