@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 
@@ -26,6 +27,15 @@ def read_file(filepath):
 def write_file(filepath, contents):
     with open(filepath, "w", encoding="utf8") as f:
         f.write(contents)
+
+
+def replace_ext(filepath, new_ext):
+    if not new_ext.startswith("."):
+        new_ext = "." + new_ext
+    dirname = os.path.dirname(filepath)
+    basename = os.path.basename(filepath)
+    base, _ = os.path.splitext(basename)
+    return os.path.join(dirname, base + new_ext)
 
 
 class HandoutGenerator:
@@ -147,6 +157,7 @@ def main():
     parser.add_argument("filename", help="file with description")
     parser.add_argument("--lang", default="ru")
     parser.add_argument("--debug", action="store_true")
+    parser.add_argument("--compress", action="store_true")
     args = parser.parse_args()
 
     tex_contents = HandoutGenerator(args).generate()
@@ -157,7 +168,32 @@ def main():
 
     subprocess.run(["tectonic", os.path.basename(tex_path)], check=True, cwd=file_dir)
 
-    print(f"Output file: {tex_path[:-4]}.pdf")
+    output_file = replace_ext(tex_path, "pdf")
+
+    if args.compress:
+        print(f"compressing {output_file}")
+        size_before = round(os.stat(output_file).st_size / 1024)
+        output_file_compressed = output_file[:-4] + ".compressed.pdf"
+        subprocess.run(
+            [
+                "gs",
+                "-sDEVICE=pdfwrite",
+                "-dCompatibilityLevel=1.5",
+                "-dPDFSETTINGS=/default",
+                "-dNOPAUSE",
+                "-dQUIET",
+                "-dBATCH",
+                f"-sOutputFile={output_file_compressed}",
+                output_file,
+            ],
+            check=True,
+        )
+        shutil.move(output_file_compressed, output_file)
+        size_after = round(os.stat(output_file).st_size / 1024)
+        q = round(size_after / size_before, 1)
+        print(f"before: {size_before}kb, after: {size_after}kb, compression: {q}")
+
+    print(f"Output file: {output_file}")
 
     if not args.debug:
         os.remove(tex_path)
