@@ -162,8 +162,9 @@ def main():
 
     tex_contents = HandoutGenerator(args).generate()
     file_dir = os.path.dirname(os.path.abspath(args.filename))
+    bn, _ = os.path.splitext(os.path.basename(args.filename))
 
-    tex_path = os.path.join(file_dir, f"handouts_{args.lang}.tex")
+    tex_path = os.path.join(file_dir, f"{bn}_{args.lang}.tex")
     write_file(tex_path, tex_contents)
 
     subprocess.run(["tectonic", os.path.basename(tex_path)], check=True, cwd=file_dir)

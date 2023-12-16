@@ -23,13 +23,13 @@ setup(
     description="Handouter is a script that wraps tectonic to generate handouts for [Chgk](https://en.wikipedia.org/wiki/What%3F_Where%3F_When%3F)",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://gitlab.com/peczony/codex_processor",
+    url="https://gitlab.com/peczony/handouter",
     classifiers=[
         "Programming Language :: Python :: 3",
         "License :: OSI Approved :: MIT License",
         "Operating System :: OS Independent",
     ],
     packages=["handouter"],
-    entry_points={"console_scripts": ["hndt = codex_processor.__main__:main"]},
+    entry_points={"console_scripts": ["hndt = handouter.__main__:main"]},
     install_requires=[],
 )
