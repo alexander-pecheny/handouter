@@ -90,11 +90,12 @@ class HandoutGenerator:
             align = ""
         else:
             align = ", align=center"
+        textwidth = ", text width=\\boxwidthinner"
         return (
             TIKZBOX_INNER.replace("<CONTENTS>", block["contents"])
-            .replace("<QWIDTH>", str(block["qwidth"]))
-            .replace("<TEXTWIDTH>", block["textwidth"])
+            .replace("<PT>", str(8 * block["columns"] - 1))
             .replace("<ALIGN>", align)
+            .replace("<TEXTWIDTH>", textwidth)
         )
 
     def generate_regular_block(self, block_):
@@ -105,7 +106,12 @@ class HandoutGenerator:
                 file=sys.stderr,
             )
             sys.exit(1)
-        block["qwidth"] = round(0.96 / block["columns"], 2)
+        boxwidth = round((198 - (block["columns"] - 1) * 1.5)/ block["columns"], 1)
+        boxwidthinner = boxwidth - 2
+        header = [
+            r"\setlength{\boxwidth}{<Q>mm}%".replace("<Q>", str(boxwidth)),
+            r"\setlength{\boxwidthinner}{<Q>mm}%".replace("<Q>", str(boxwidthinner)),
+        ]
         rows = []
         if block.get("image"):
             img_qwidth = block.get("resize_image") or 1.0
@@ -115,9 +121,6 @@ class HandoutGenerator:
             )
         else:
             block["contents"] = block["text"]
-        block["textwidth"] = ", text width=<QWIDTH>\linewidth-16pt".replace(
-            "<QWIDTH>", str(block["qwidth"])
-        )
         if block.get("no_center"):
             block["centering"] = ""
         else:
@@ -138,7 +141,7 @@ class HandoutGenerator:
                 + TIKZBOX_END
             )
             rows.append(row)
-        return "\n\n\\vspace{1mm}\n\n".join(rows)
+        return "\n".join(header) + "\n" + "\n\n\\vspace{1mm}\n\n".join(rows)
 
     def generate(self):
         for block in self.parse_input(self.args.filename):

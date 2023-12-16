@@ -1,0 +1,35 @@
+for_question: 1
+---
+columns: 1
+rows: 3
+one column
+---
+for_question: 2
+---
+columns: 2
+rows: 3
+two columns
+---
+for_question: 3
+---
+columns: 3
+rows: 3
+three columns
+---
+for_question: 4
+---
+columns: 4
+rows: 3
+four columns
+---
+for_question: 5
+---
+columns: 5
+rows: 3
+five columns
+---
+for_question: 6
+---
+columns: 6
+rows: 3
+six columns

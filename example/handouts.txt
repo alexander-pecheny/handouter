@@ -1,8 +1,9 @@
 for_question: 12
 ---
 columns: 3
-rows: 1
+rows: 2
 no_center: 1
+font_size: 12
 Есть у меня шестёрка слуг,
 Проворных, удалых,
 И всё, что вижу я вокруг, —
@@ -11,7 +12,7 @@ no_center: 1
 for_question: 13
 ---
 columns: 3
-rows: 2
+rows: 3
 д******
 ---
 for_question: 25

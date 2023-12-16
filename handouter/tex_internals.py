@@ -1,16 +1,19 @@
 HEADER = r"""
 \documentclass{minimal}
-\usepackage[paperwidth=297mm,paperheight=420mm,top=5mm,bottom=5mm,left=5mm,right=5mm]{geometry}
+\usepackage[paperwidth=210mm,paperheight=297mm,top=5mm,bottom=5mm,left=5mm,right=5mm]{geometry}
 \usepackage{polyglossia}
 \usepackage{fontspec}
 \usepackage{xcolor}
 \usepackage{tikz}
+\usepackage{calc}
 \usepackage[document]{ragged2e}
 \setmainfont{Arial}
+\newlength{\boxwidth}
+\newlength{\boxwidthinner}
 \begin{document}
 \fontsize{14pt}{16pt}\selectfont
 \setlength\parindent{0pt}
-\tikzstyle{box}=[draw, dashed, rectangle, inner sep=8pt]
+\tikzstyle{box}=[draw, dashed, rectangle, inner sep=1mm]
 \raggedright
 \raggedbottom
 """.strip()
@@ -32,7 +35,7 @@ TIKZBOX_START = r"""{<CENTERING><FONTSIZE>
 
 TIKZBOX_INNER = r"""
 \begin{tikzpicture}
-\node[box, minimum width=<QWIDTH>\linewidth<TEXTWIDTH><ALIGN>] {<CONTENTS>};
+\node[box, minimum width=\boxwidth<TEXTWIDTH><ALIGN>] {<CONTENTS>};
 \end{tikzpicture}
 """.strip()
 
