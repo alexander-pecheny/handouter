@@ -54,9 +54,9 @@ class HandoutGenerator:
         self.blocks = [HEADER]
 
     def wrap_val(self, key, val):
-        if key in ("columns", "rows", "font_size", "no_center"):
+        if key in ("columns", "rows", "no_center"):
             return int(val.strip())
-        if key in ("resize_image",):
+        if key in ("resize_image", "font_size"):
             return float(val.strip())
         return val.strip()
 
