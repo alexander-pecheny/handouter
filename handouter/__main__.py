@@ -67,9 +67,11 @@ class HandoutGenerator:
             "<GREYTEXT>", GREYTEXT_LANGS[self.args.lang].format(question_num)
         )
 
-    def make_tikzbox(self, contents, qwidth):
+    def make_tikzbox(self, contents, qwidth, textwidth):
         return TIKZBOX_INNER.replace("<CONTENTS>", contents).replace(
             "<QWIDTH>", str(qwidth)
+        ).replace(
+            "<TEXTWIDTH>", textwidth
         )
 
     def generate_regular_block(self, block):
@@ -79,7 +81,7 @@ class HandoutGenerator:
                 file=sys.stderr,
             )
             sys.exit(1)
-        qwidth = round(0.99 / block["columns"], 2)
+        qwidth = round(0.96 / block["columns"], 2)
         rows = []
         if block.get("image"):
             img_qwidth = block.get("resize_image") or 1.0
@@ -89,10 +91,11 @@ class HandoutGenerator:
             )
         else:
             contents = block["text"]
+        textwidth = ", text width=<QWIDTH>\linewidth-16pt".replace("<QWIDTH>", str(qwidth))
         for _ in range(block.get("rows") or 1):
             row = (
                 TIKZBOX_START
-                + "\n".join([self.make_tikzbox(contents, qwidth)] * block["columns"])
+                + "\n".join([self.make_tikzbox(contents, qwidth, textwidth)] * block["columns"])
                 + TIKZBOX_END
             )
             rows.append(row)

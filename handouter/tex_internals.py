@@ -7,7 +7,7 @@ HEADER = r"""
 \usepackage{tikz}
 \setmainfont{Arial}
 \begin{document}
-\fontsize{11pt}{14pt}\selectfont
+\fontsize{14pt}{16pt}\selectfont
 \setlength\parindent{0pt}
 \tikzstyle{box}=[draw, dashed, rectangle, inner sep=8pt]
 """.strip()
@@ -29,7 +29,7 @@ TIKZBOX_START = r"""{\centering
 
 TIKZBOX_INNER = r"""
 \begin{tikzpicture}
-\node[box, minimum width=<QWIDTH>\linewidth, text width=<QWIDTH>\linewidth-16pt, align=center] {<CONTENTS>};
+\node[box, minimum width=<QWIDTH>\linewidth<TEXTWIDTH>, align=center] {<CONTENTS>};
 \end{tikzpicture}
 """.strip()
 
