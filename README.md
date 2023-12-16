@@ -4,6 +4,8 @@
 
 Пример описания можно посмотреть в `examples/handouts.txt`
 
-Пример запуска: `python -m handouter --lang ru example/handouts.txt`
+Установка: `pip install handouter`. После установки доступна утилита `hndt`.
+
+Пример запуска: `hndt --lang ru example/handouts.txt`. Вместо `hndt` можно писать `python -m handouter`.
 
 Чтобы работало, надо, чтобы в `PATH` была тулза [tectonic](https://github.com/tectonic-typesetting/tectonic/releases/).
