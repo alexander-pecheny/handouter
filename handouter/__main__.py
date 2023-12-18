@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 
+from pecheny_utils import install_tectonic, get_tectonic_path
 from handouter.tex_internals import (
     GREYTEXT,
     GREYTEXT_LANGS,
@@ -169,8 +170,17 @@ def main():
 
     tex_path = os.path.join(file_dir, f"{bn}_{args.lang}.tex")
     write_file(tex_path, tex_contents)
+    tectonic_path = get_tectonic_path()
+    if not tectonic_path:
+        print("tectonic is not present, installing it...")
+        install_tectonic()
+        tectonic_path = get_tectonic_path()
+    if not tectonic_path:
+        raise Exception("tectonic couldn't be installed successfully :(")
+    if args.debug:
+        print(f"tectonic found at `{tectonic_path}`")
 
-    subprocess.run(["tectonic", os.path.basename(tex_path)], check=True, cwd=file_dir)
+    subprocess.run([tectonic_path, os.path.basename(tex_path)], check=True, cwd=file_dir)
 
     output_file = replace_ext(tex_path, "pdf")
 

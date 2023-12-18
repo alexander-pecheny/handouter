@@ -31,5 +31,5 @@ setup(
     ],
     packages=["handouter"],
     entry_points={"console_scripts": ["hndt = handouter.__main__:main"]},
-    install_requires=[],
+    install_requires=["pecheny_utils"],
 )
