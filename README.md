@@ -8,4 +8,4 @@
 
 Пример запуска: `hndt --lang ru example/handouts.txt`. Вместо `hndt` можно писать `python -m handouter`.
 
-Чтобы работало, надо, чтобы в `PATH` была тулза [tectonic](https://github.com/tectonic-typesetting/tectonic/releases/).
+~~Чтобы работало, надо, чтобы в `PATH` была тулза [tectonic](https://github.com/tectonic-typesetting/tectonic/releases/).~~ Upd.: уже не нужно, теперь тектоник ставится автоматически
