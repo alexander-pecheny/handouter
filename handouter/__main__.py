@@ -52,7 +52,10 @@ class HandoutGenerator:
 
     def __init__(self, args):
         self.args = args
-        self.blocks = [HEADER]
+        header = HEADER
+        if self.args.font:
+            header = header.replace("Arial", self.args.font)
+        self.blocks = [header]
 
     def wrap_val(self, key, val):
         if key in ("columns", "rows", "no_center"):
@@ -162,6 +165,8 @@ def main():
     parser.add_argument("--lang", default="ru")
     parser.add_argument("--debug", action="store_true")
     parser.add_argument("--compress", action="store_true")
+    parser.add_argument("--font")
+    parser.add_argument("--pdfsettings", choices=["screen", "ebook", "printer", "prepress", "default"], default="default")
     args = parser.parse_args()
 
     tex_contents = HandoutGenerator(args).generate()
@@ -193,7 +198,7 @@ def main():
                 "gs",
                 "-sDEVICE=pdfwrite",
                 "-dCompatibilityLevel=1.5",
-                "-dPDFSETTINGS=/default",
+                f"-dPDFSETTINGS=/{args.pdfsettings}",
                 "-dNOPAUSE",
                 "-dQUIET",
                 "-dBATCH",
