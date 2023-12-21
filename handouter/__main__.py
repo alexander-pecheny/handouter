@@ -2,11 +2,13 @@
 # -*- coding: utf-8 -*-
 import argparse
 import os
+import math
 import shutil
 import subprocess
 import sys
 
-from pecheny_utils import install_tectonic, get_tectonic_path
+from pecheny_utils import get_tectonic_path, install_tectonic
+
 from handouter.tex_internals import (
     GREYTEXT,
     GREYTEXT_LANGS,
@@ -49,13 +51,26 @@ class HandoutGenerator:
         "font_size",
         "no_center",
     ]
+    SPACE = 1.5  # mm
 
     def __init__(self, args):
         self.args = args
+        self.blocks = [self.get_header()]
+
+    def get_header(self):
         header = HEADER
+        header = (
+            header.replace("<PAPERWIDTH>", str(self.args.paperwidth))
+            .replace("<PAPERHEIGHT>", str(self.args.paperheight))
+            .replace("<MARGIN_LEFT>", str(self.args.margin_left))
+            .replace("<MARGIN_RIGHT>", str(self.args.margin_right))
+            .replace("<MARGIN_TOP>", str(self.args.margin_top))
+            .replace("<MARGIN_BOTTOM>", str(self.args.margin_bottom))
+            .replace("<TIKZ_MM>", str(self.args.tikz_mm))
+        )
         if self.args.font:
             header = header.replace("Arial", self.args.font)
-        self.blocks = [header]
+        return header
 
     def wrap_val(self, key, val):
         if key in ("columns", "rows", "no_center"):
@@ -95,12 +110,19 @@ class HandoutGenerator:
         else:
             align = ", align=center"
         textwidth = ", text width=\\boxwidthinner"
+        fs = block.get("font_size") or self.args.font_size
+        fontsize = "\\fontsize{FSpt}{LHpt}\\selectfont ".replace(
+            "FS", str(fs)
+        ).replace("LH", str(math.floor(fs * 1.2)))
         return (
             TIKZBOX_INNER.replace("<CONTENTS>", block["contents"])
-            .replace("<PT>", str(8 * block["columns"] - 1))
             .replace("<ALIGN>", align)
             .replace("<TEXTWIDTH>", textwidth)
+            .replace("<FONTSIZE>", fontsize)
         )
+
+    def get_page_width(self):
+        return self.args.paperwidth - self.args.margin_left - self.args.margin_right - 2
 
     def generate_regular_block(self, block_):
         block = block_.copy()
@@ -110,8 +132,17 @@ class HandoutGenerator:
                 file=sys.stderr,
             )
             sys.exit(1)
-        boxwidth = round((198 - (block["columns"] - 1) * 1.5)/ block["columns"], 1)
-        boxwidthinner = boxwidth - 2
+        columns = block["columns"]
+        spaces = (block["columns"] - 1)
+        boxwidth = round(
+            (self.get_page_width() - spaces * self.SPACE)
+            / block["columns"],
+            3,
+        )
+        total_width = boxwidth * columns + spaces * self.SPACE
+        if self.args.debug:
+            print(f"columns: {columns}, boxwidth: {boxwidth}, total width: {total_width}")
+        boxwidthinner = boxwidth - 2 * self.args.tikz_mm
         header = [
             r"\setlength{\boxwidth}{<Q>mm}%".replace("<Q>", str(boxwidth)),
             r"\setlength{\boxwidthinner}{<Q>mm}%".replace("<Q>", str(boxwidthinner)),
@@ -129,18 +160,9 @@ class HandoutGenerator:
             block["centering"] = ""
         else:
             block["centering"] = "\\centering"
-        if block.get("font_size"):
-            fs = block["font_size"]
-            block["fontsize"] = "\\fontsize{FSpt}{LHpt}\\selectfont".replace(
-                "FS", str(fs)
-            ).replace("LH", str(fs + 2))
-        else:
-            block["fontsize"] = ""
         for _ in range(block.get("rows") or 1):
             row = (
-                TIKZBOX_START.replace("<CENTERING>", block["centering"]).replace(
-                    "<FONTSIZE>", block["fontsize"]
-                )
+                TIKZBOX_START.replace("<CENTERING>", block["centering"])
                 + "\n".join([self.make_tikzbox(block)] * block["columns"])
                 + TIKZBOX_END
             )
@@ -166,7 +188,19 @@ def main():
     parser.add_argument("--debug", action="store_true")
     parser.add_argument("--compress", action="store_true")
     parser.add_argument("--font")
-    parser.add_argument("--pdfsettings", choices=["screen", "ebook", "printer", "prepress", "default"], default="default")
+    parser.add_argument("--font_size", type=int, default=14)
+    parser.add_argument(
+        "--pdfsettings",
+        choices=["screen", "ebook", "printer", "prepress", "default"],
+        default="default",
+    )
+    parser.add_argument("--paperwidth", type=float, default=210)
+    parser.add_argument("--paperheight", type=float, default=297)
+    parser.add_argument("--margin_top", type=float, default=5)
+    parser.add_argument("--margin_bottom", type=float, default=5)
+    parser.add_argument("--margin_left", type=float, default=5)
+    parser.add_argument("--margin_right", type=float, default=5)
+    parser.add_argument("--tikz_mm", type=float, default=2)
     args = parser.parse_args()
 
     tex_contents = HandoutGenerator(args).generate()
@@ -185,7 +219,9 @@ def main():
     if args.debug:
         print(f"tectonic found at `{tectonic_path}`")
 
-    subprocess.run([tectonic_path, os.path.basename(tex_path)], check=True, cwd=file_dir)
+    subprocess.run(
+        [tectonic_path, os.path.basename(tex_path)], check=True, cwd=file_dir
+    )
 
     output_file = replace_ext(tex_path, "pdf")
 

@@ -1,6 +1,6 @@
 HEADER = r"""
 \documentclass{minimal}
-\usepackage[paperwidth=210mm,paperheight=297mm,top=5mm,bottom=5mm,left=5mm,right=5mm]{geometry}
+\usepackage[paperwidth=<PAPERWIDTH>mm,paperheight=<PAPERHEIGHT>mm,top=<MARGIN_TOP>mm,bottom=<MARGIN_BOTTOM>mm,left=<MARGIN_LEFT>mm,right=<MARGIN_RIGHT>mm]{geometry}
 \usepackage{polyglossia}
 \usepackage{fontspec}
 \usepackage{xcolor}
@@ -13,7 +13,7 @@ HEADER = r"""
 \begin{document}
 \fontsize{14pt}{16pt}\selectfont
 \setlength\parindent{0pt}
-\tikzstyle{box}=[draw, dashed, rectangle, inner sep=1mm]
+\tikzstyle{box}=[draw, dashed, rectangle, inner sep=<TIKZ_MM>mm]
 \raggedright
 \raggedbottom
 """.strip()
@@ -30,12 +30,12 @@ GREYTEXT_LANGS = {
     "uz": "{} саволга тарқатма материал",
 }
 
-TIKZBOX_START = r"""{<CENTERING><FONTSIZE>
+TIKZBOX_START = r"""{<CENTERING>
 """
 
 TIKZBOX_INNER = r"""
 \begin{tikzpicture}
-\node[box, minimum width=\boxwidth<TEXTWIDTH><ALIGN>] {<CONTENTS>};
+\node[box, minimum width=\boxwidth<TEXTWIDTH><ALIGN>] {<FONTSIZE><CONTENTS>};
 \end{tikzpicture}
 """.strip()
 

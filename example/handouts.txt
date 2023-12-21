@@ -19,7 +19,7 @@ for_question: 25
 ---
 columns: 3
 image: ovsch4_001.png
-rows: 3
+rows: 2
 ---
 for_question: 31
 ---
