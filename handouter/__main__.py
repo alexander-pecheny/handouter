@@ -95,7 +95,7 @@ class HandoutGenerator:
                 else:
                     text.append(line.strip())
             if text:
-                block_dict["text"] = "\linebreak\n".join(text)
+                block_dict["text"] = "\\linebreak\n".join(text)
             result.append(block_dict)
         return result
 
@@ -175,7 +175,7 @@ class HandoutGenerator:
                 print(block)
             if block.get("for_question"):
                 self.blocks.append(self.generate_for_question(block["for_question"]))
-            elif block["columns"]:
+            if block.get("columns"):
                 self.blocks.append(self.generate_regular_block(block))
         self.blocks.append("\\end{document}")
         return "\n\n".join(self.blocks)
