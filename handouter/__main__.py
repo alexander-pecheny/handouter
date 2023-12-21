@@ -92,10 +92,10 @@ class HandoutGenerator:
                 sp = line.split(":", 1)
                 if sp[0] in self.RESERVED_WORDS:
                     block_dict[sp[0]] = self.wrap_val(sp[0], sp[1])
-                else:
+                elif line.strip():
                     text.append(line.strip())
             if text:
-                block_dict["text"] = "\\linebreak\n".join(text)
+                block_dict["text"] = "\n".join(text).strip().replace("\n", "\\linebreak\n")
             result.append(block_dict)
         return result
 
@@ -126,12 +126,8 @@ class HandoutGenerator:
 
     def generate_regular_block(self, block_):
         block = block_.copy()
-        if bool(block.get("image")) == bool(block.get("text")):
-            print(
-                f"error in block {block}: exactly one of (image, text) should be present",
-                file=sys.stderr,
-            )
-            sys.exit(1)
+        if not (block.get("image") or block.get("text")):
+            return
         columns = block["columns"]
         spaces = (block["columns"] - 1)
         boxwidth = round(
@@ -148,14 +144,16 @@ class HandoutGenerator:
             r"\setlength{\boxwidthinner}{<Q>mm}%".replace("<Q>", str(boxwidthinner)),
         ]
         rows = []
+        contents = []
         if block.get("image"):
             img_qwidth = block.get("resize_image") or 1.0
             imgwidth = IMGWIDTH.replace("<QWIDTH>", str(img_qwidth))
-            block["contents"] = IMG.replace("<IMGPATH>", block["image"]).replace(
+            contents.append(IMG.replace("<IMGPATH>", block["image"]).replace(
                 "<IMGWIDTH>", imgwidth
-            )
-        else:
-            block["contents"] = block["text"]
+            ))
+        if block.get("text"):
+            contents.append(block["text"])
+        block["contents"] = "\\linebreak\n".join(contents)
         if block.get("no_center"):
             block["centering"] = ""
         else:
@@ -176,7 +174,9 @@ class HandoutGenerator:
             if block.get("for_question"):
                 self.blocks.append(self.generate_for_question(block["for_question"]))
             if block.get("columns"):
-                self.blocks.append(self.generate_regular_block(block))
+                block = self.generate_regular_block(block)
+                if block:
+                    self.blocks.append(block)
         self.blocks.append("\\end{document}")
         return "\n\n".join(self.blocks)
 
