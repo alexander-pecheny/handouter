@@ -5,7 +5,6 @@ import os
 import math
 import shutil
 import subprocess
-import sys
 
 from pecheny_utils import get_tectonic_path, install_tectonic
 
@@ -19,26 +18,7 @@ from handouter.tex_internals import (
     TIKZBOX_INNER,
     TIKZBOX_START,
 )
-
-
-def read_file(filepath):
-    with open(filepath, "r", encoding="utf8") as f:
-        contents = f.read()
-    return contents
-
-
-def write_file(filepath, contents):
-    with open(filepath, "w", encoding="utf8") as f:
-        f.write(contents)
-
-
-def replace_ext(filepath, new_ext):
-    if not new_ext.startswith("."):
-        new_ext = "." + new_ext
-    dirname = os.path.dirname(filepath)
-    basename = os.path.basename(filepath)
-    base, _ = os.path.splitext(basename)
-    return os.path.join(dirname, base + new_ext)
+from handouter.utils import read_file, write_file, replace_ext
 
 
 class HandoutGenerator:
@@ -95,7 +75,9 @@ class HandoutGenerator:
                 elif line.strip():
                     text.append(line.strip())
             if text:
-                block_dict["text"] = "\n".join(text).strip().replace("\n", "\\linebreak\n")
+                block_dict["text"] = (
+                    "\n".join(text).strip().replace("\n", "\\linebreak\n")
+                )
             result.append(block_dict)
         return result
 
@@ -111,9 +93,9 @@ class HandoutGenerator:
             align = ", align=center"
         textwidth = ", text width=\\boxwidthinner"
         fs = block.get("font_size") or self.args.font_size
-        fontsize = "\\fontsize{FSpt}{LHpt}\\selectfont ".replace(
-            "FS", str(fs)
-        ).replace("LH", str(math.floor(fs * 1.2)))
+        fontsize = "\\fontsize{FSpt}{LHpt}\\selectfont ".replace("FS", str(fs)).replace(
+            "LH", str(math.floor(fs * 1.2))
+        )
         return (
             TIKZBOX_INNER.replace("<CONTENTS>", block["contents"])
             .replace("<ALIGN>", align)
@@ -129,15 +111,16 @@ class HandoutGenerator:
         if not (block.get("image") or block.get("text")):
             return
         columns = block["columns"]
-        spaces = (block["columns"] - 1)
+        spaces = block["columns"] - 1
         boxwidth = round(
-            (self.get_page_width() - spaces * self.SPACE)
-            / block["columns"],
+            (self.get_page_width() - spaces * self.SPACE) / block["columns"],
             3,
         )
         total_width = boxwidth * columns + spaces * self.SPACE
         if self.args.debug:
-            print(f"columns: {columns}, boxwidth: {boxwidth}, total width: {total_width}")
+            print(
+                f"columns: {columns}, boxwidth: {boxwidth}, total width: {total_width}"
+            )
         boxwidthinner = boxwidth - 2 * self.args.tikz_mm
         header = [
             r"\setlength{\boxwidth}{<Q>mm}%".replace("<Q>", str(boxwidth)),
@@ -148,9 +131,9 @@ class HandoutGenerator:
         if block.get("image"):
             img_qwidth = block.get("resize_image") or 1.0
             imgwidth = IMGWIDTH.replace("<QWIDTH>", str(img_qwidth))
-            contents.append(IMG.replace("<IMGPATH>", block["image"]).replace(
-                "<IMGWIDTH>", imgwidth
-            ))
+            contents.append(
+                IMG.replace("<IMGPATH>", block["image"]).replace("<IMGWIDTH>", imgwidth)
+            )
         if block.get("text"):
             contents.append(block["text"])
         block["contents"] = "\\linebreak\n".join(contents)

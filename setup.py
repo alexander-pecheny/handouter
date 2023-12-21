@@ -30,6 +30,12 @@ setup(
         "Operating System :: OS Independent",
     ],
     packages=["handouter"],
-    entry_points={"console_scripts": ["hndt = handouter.__main__:main"]},
+    entry_points={"console_scripts": [
+        "hndt = handouter.__main__:main",
+        "hndt-gen = handouter.gen:main"
+    ]},
     install_requires=["pecheny_utils"],
+    extras_require={
+        "full": ["chgksuite"],
+    }
 )
