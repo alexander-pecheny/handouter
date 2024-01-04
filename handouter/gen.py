@@ -24,7 +24,9 @@ def main():
         read_file(os.path.join(resourcedir, f"labels_{args.lang}.toml"))
     )
     handout_re = re.compile(
-        "\\[" + labels["question_labels"]["handout_short"] + ".+?:( |\n)(?P<handout_text>.+?)\\]",
+        "\\["
+        + labels["question_labels"]["handout_short"]
+        + ".+?:( |\n)(?P<handout_text>.+?)\\]",
         flags=re.DOTALL,
     )
 
@@ -47,7 +49,9 @@ def main():
                 try:
                     parsed_img = parseimg(img[0][1])
                 except:
-                    print(f"Image file for question {q['number']} not found, add it by hand")
+                    print(
+                        f"Image file for question {q['number']} not found, add it by hand"
+                    )
                     continue
             else:
                 parsed_img = None

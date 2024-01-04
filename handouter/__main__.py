@@ -1,12 +1,12 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 import argparse
-import os
 import math
+import os
 import shutil
 import subprocess
 
-from pecheny_utils import get_tectonic_path, install_tectonic
+from pecheny_utils import escape_latex, get_tectonic_path, install_tectonic
 
 from handouter.tex_internals import (
     GREYTEXT,
@@ -18,7 +18,7 @@ from handouter.tex_internals import (
     TIKZBOX_INNER,
     TIKZBOX_START,
 )
-from handouter.utils import read_file, write_file, replace_ext
+from handouter.utils import read_file, replace_ext, write_file
 
 
 class HandoutGenerator:
@@ -30,6 +30,7 @@ class HandoutGenerator:
         "resize_image",
         "font_size",
         "no_center",
+        "raw_tex",
     ]
     SPACE = 1.5  # mm
 
@@ -75,9 +76,9 @@ class HandoutGenerator:
                 elif line.strip():
                     text.append(line.strip())
             if text:
-                block_dict["text"] = (
-                    "\n".join(text).strip().replace("\n", "\\linebreak\n")
-                )
+                block_dict["text"] = "\n".join(text).strip()
+                if not block_dict.get("raw_tex"):
+                    block_dict["text"] = escape_latex(block_dict["text"])
             result.append(block_dict)
         return result
 
