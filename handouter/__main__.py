@@ -29,6 +29,7 @@ class HandoutGenerator:
         "rows",
         "resize_image",
         "font_size",
+        "font_family",
         "no_center",
         "raw_tex",
     ]
@@ -97,8 +98,11 @@ class HandoutGenerator:
         fontsize = "\\fontsize{FSpt}{LHpt}\\selectfont ".replace("FS", str(fs)).replace(
             "LH", str(math.floor(fs * 1.2))
         )
+        contents = block["contents"]
+        if block.get("font_family"):
+            contents = "\\fontspec{" + block["font_family"] + "}" + contents
         return (
-            TIKZBOX_INNER.replace("<CONTENTS>", block["contents"])
+            TIKZBOX_INNER.replace("<CONTENTS>", contents)
             .replace("<ALIGN>", align)
             .replace("<TEXTWIDTH>", textwidth)
             .replace("<FONTSIZE>", fontsize)
