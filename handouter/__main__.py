@@ -96,7 +96,7 @@ class HandoutGenerator:
         textwidth = ", text width=\\boxwidthinner"
         fs = block.get("font_size") or self.args.font_size
         fontsize = "\\fontsize{FSpt}{LHpt}\\selectfont ".replace("FS", str(fs)).replace(
-            "LH", str(math.floor(fs * 1.2))
+            "LH", str(round(fs * 1.2, 1))
         )
         contents = block["contents"]
         if block.get("font_family"):
