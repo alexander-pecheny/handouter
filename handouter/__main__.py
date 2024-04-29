@@ -1,12 +1,11 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 import argparse
-import math
 import os
 import shutil
 import subprocess
 
-from pecheny_utils import escape_latex, get_tectonic_path, install_tectonic
+from pecheny_utils import get_tectonic_path, install_tectonic
 
 from handouter.tex_internals import (
     GREYTEXT,
@@ -18,21 +17,10 @@ from handouter.tex_internals import (
     TIKZBOX_INNER,
     TIKZBOX_START,
 )
-from handouter.utils import read_file, replace_ext, write_file
+from handouter.utils import read_file, replace_ext, write_file, parse_handouts
 
 
 class HandoutGenerator:
-    RESERVED_WORDS = [
-        "image",
-        "for_question",
-        "columns",
-        "rows",
-        "resize_image",
-        "font_size",
-        "font_family",
-        "no_center",
-        "raw_tex",
-    ]
     SPACE = 1.5  # mm
 
     def __init__(self, args):
@@ -54,34 +42,9 @@ class HandoutGenerator:
             header = header.replace("Arial", self.args.font)
         return header
 
-    def wrap_val(self, key, val):
-        if key in ("columns", "rows", "no_center"):
-            return int(val.strip())
-        if key in ("resize_image", "font_size"):
-            return float(val.strip())
-        return val.strip()
-
     def parse_input(self, filepath):
         contents = read_file(filepath)
-        blocks = contents.split("\n---\n")
-        result = []
-        for block_ in blocks:
-            block = block_.strip()
-            block_dict = {}
-            text = []
-            lines = block.split("\n")
-            for line in lines:
-                sp = line.split(":", 1)
-                if sp[0] in self.RESERVED_WORDS:
-                    block_dict[sp[0]] = self.wrap_val(sp[0], sp[1])
-                elif line.strip():
-                    text.append(line.strip())
-            if text:
-                block_dict["text"] = "\n".join(text).strip()
-                if not block_dict.get("raw_tex"):
-                    block_dict["text"] = escape_latex(block_dict["text"])
-            result.append(block_dict)
-        return result
+        return parse_handouts(contents)
 
     def generate_for_question(self, question_num):
         return GREYTEXT.replace(

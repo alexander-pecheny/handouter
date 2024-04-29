@@ -61,6 +61,9 @@ def main():
             else:
                 res["text"] = text
             handouts.append(res)
+        elif "раздат" in question_text or "роздан" in question_text or "(img" in question_text:
+            print(f"probably badly formatted handout for question {q['number']}")
+            res = {"for_question": q["number"], "text": question_text}
     result = []
     for handout in handouts:
         if "image" in handout:

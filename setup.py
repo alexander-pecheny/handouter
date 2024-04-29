@@ -32,7 +32,8 @@ setup(
     packages=["handouter"],
     entry_points={"console_scripts": [
         "hndt = handouter.__main__:main",
-        "hndt-gen = handouter.gen:main"
+        "hndt-gen = handouter.gen:main",
+        "hndt-pack = handouter.pack:main",
     ]},
     install_requires=["pecheny_utils"],
     extras_require={
