@@ -37,6 +37,6 @@ setup(
     ]},
     install_requires=["pecheny_utils"],
     extras_require={
-        "full": ["chgksuite"],
+        "full": ["chgksuite", "pypdf"],
     }
 )

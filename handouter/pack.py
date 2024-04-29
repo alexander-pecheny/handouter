@@ -16,7 +16,10 @@ def run_hndt(fullpath, args):
         spargs.extend(["--font", args.font])
     spargs.append(fullpath)
     proc = subprocess.run(spargs, cwd=args.input_dir, check=True, capture_output=True)
-    return proc.stdout.decode("utf8").split("\n")[-1].split("Output file:")[1].strip()
+    ns = globals()
+    ns.update(locals())
+    lines = [line for line in proc.stdout.decode("utf8").split("\n") if line]
+    return lines[-1].split("Output file:")[1].strip()
 
 
 def pdf_output(pages, filename):
@@ -45,7 +48,7 @@ def main():
     color_pages = []
     bw_pages = []
 
-    for fn in os.listdir(args.input_dir):
+    for fn in sorted(os.listdir(args.input_dir)):
         if not fn.endswith(".txt"):
             continue
         fullpath = os.path.join(args.input_dir, fn)
@@ -79,7 +82,7 @@ def main():
         )
     if bw_pages:
         pdf_output(
-            color_pages,
+            bw_pages,
             os.path.join(args.input_dir, args.output_filename_prefix + "_bw.pdf"),
         )
 
