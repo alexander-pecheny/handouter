@@ -23,7 +23,7 @@ def run_hndt(fullpath, args):
 
 
 def pdf_output(pages, filename):
-    print(f"merging to {filename}...")
+    print(f"merging to {filename}, total pages {len(pages)}...")
     merger = PdfWriter()
 
     for pdf in pages:

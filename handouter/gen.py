@@ -40,6 +40,7 @@ def main():
             question_text = "\n".join(itertools.chain.from_iterable(q["question"]))
         else:
             question_text = q["question"]
+        question_text_lower = question_text.lower()
         srch = handout_re.search(question_text)
         if srch:
             text = srch.group("handout_text")
@@ -61,9 +62,14 @@ def main():
             else:
                 res["text"] = text
             handouts.append(res)
-        elif "раздат" in question_text or "роздан" in question_text or "(img" in question_text:
+        elif (
+            "раздат" in question_text_lower
+            or "роздан" in question_text_lower
+            or "(img" in question_text_lower
+        ):
             print(f"probably badly formatted handout for question {q['number']}")
             res = {"for_question": q["number"], "text": question_text}
+            handouts.append(res)
     result = []
     for handout in handouts:
         if "image" in handout:
