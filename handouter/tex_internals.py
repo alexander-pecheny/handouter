@@ -24,6 +24,7 @@ GREYTEXT_LANGS = {
     "by": "Да пытаньня {}",
     "en": "Handout for question {}",
     "kz": "{}-сұрақтың үлестіру материалы",
+    "ro": "Material care urmează a fi distribuit pentru întrebarea {}",
     "ru": "К вопросу {}",
     "sr": "Materijal za deljenje uz pitanje {}",
     "ua": "До запитання {}",
