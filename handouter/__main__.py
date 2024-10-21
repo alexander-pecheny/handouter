@@ -80,7 +80,7 @@ class HandoutGenerator:
             return
         columns = block["columns"]
         spaces = block["columns"] - 1
-        boxwidth = round(
+        boxwidth = self.args.boxwidth or round(
             (self.get_page_width() - spaces * self.SPACE) / block["columns"],
             3,
         )
@@ -89,7 +89,7 @@ class HandoutGenerator:
             print(
                 f"columns: {columns}, boxwidth: {boxwidth}, total width: {total_width}"
             )
-        boxwidthinner = boxwidth - 2 * self.args.tikz_mm
+        boxwidthinner = self.args.boxwidthinner or (boxwidth - 2 * self.args.tikz_mm)
         header = [
             r"\setlength{\boxwidth}{<Q>mm}%".replace("<Q>", str(boxwidth)),
             r"\setlength{\boxwidthinner}{<Q>mm}%".replace("<Q>", str(boxwidthinner)),
@@ -151,6 +151,8 @@ def main():
     parser.add_argument("--margin_bottom", type=float, default=5)
     parser.add_argument("--margin_left", type=float, default=5)
     parser.add_argument("--margin_right", type=float, default=5)
+    parser.add_argument("--boxwidth", type=float)
+    parser.add_argument("--boxwidthinner", type=float)
     parser.add_argument("--tikz_mm", type=float, default=2)
     args = parser.parse_args()
 
