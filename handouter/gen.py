@@ -13,6 +13,10 @@ from chgksuite.composer.composer_common import _parse_4s_elem, parseimg
 from handouter.utils import read_file, write_file
 
 
+def postprocess(s):
+    return s.replace("\\_", "_")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("filename")
@@ -43,7 +47,7 @@ def main():
         question_text_lower = question_text.lower()
         srch = handout_re.search(question_text)
         if srch:
-            text = srch.group("handout_text")
+            text = postprocess(srch.group("handout_text"))
             elems = _parse_4s_elem(text)
             img = [el for el in elems if el[0] == "img"]
             if img:
@@ -68,7 +72,7 @@ def main():
             or "(img" in question_text_lower
         ):
             print(f"probably badly formatted handout for question {q['number']}")
-            res = {"for_question": q["number"], "text": question_text}
+            res = {"for_question": q["number"], "text": postprocess(question_text)}
             handouts.append(res)
     result = []
     for handout in handouts:
