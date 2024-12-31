@@ -4,6 +4,9 @@ import argparse
 import os
 import shutil
 import subprocess
+import time
+from watchdog.observers import Observer
+from watchdog.events import FileSystemEventHandler
 
 from pecheny_utils import get_tectonic_path, install_tectonic
 
@@ -132,36 +135,11 @@ class HandoutGenerator:
         return "\n\n".join(self.blocks)
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("filename", help="file with description")
-    parser.add_argument("--lang", default="ru")
-    parser.add_argument("--debug", action="store_true")
-    parser.add_argument("--compress", action="store_true")
-    parser.add_argument("--font")
-    parser.add_argument("--font_size", type=int, default=14)
-    parser.add_argument(
-        "--pdfsettings",
-        choices=["screen", "ebook", "printer", "prepress", "default"],
-        default="default",
-    )
-    parser.add_argument("--paperwidth", type=float, default=210)
-    parser.add_argument("--paperheight", type=float, default=297)
-    parser.add_argument("--margin_top", type=float, default=5)
-    parser.add_argument("--margin_bottom", type=float, default=5)
-    parser.add_argument("--margin_left", type=float, default=5)
-    parser.add_argument("--margin_right", type=float, default=5)
-    parser.add_argument("--boxwidth", type=float)
-    parser.add_argument("--boxwidthinner", type=float)
-    parser.add_argument("--tikz_mm", type=float, default=2)
-    args = parser.parse_args()
-
+def process_file(args, file_dir, bn):
     tex_contents = HandoutGenerator(args).generate()
-    file_dir = os.path.dirname(os.path.abspath(args.filename))
-    bn, _ = os.path.splitext(os.path.basename(args.filename))
-
     tex_path = os.path.join(file_dir, f"{bn}_{args.lang}.tex")
     write_file(tex_path, tex_contents)
+    
     tectonic_path = get_tectonic_path()
     if not tectonic_path:
         print("tectonic is not present, installing it...")
@@ -205,6 +183,67 @@ def main():
 
     if not args.debug:
         os.remove(tex_path)
+
+
+class FileChangeHandler(FileSystemEventHandler):
+    def __init__(self, args, file_dir, bn):
+        self.args = args
+        self.file_dir = file_dir
+        self.bn = bn
+        self.last_processed = 0
+        
+    def on_modified(self, event):
+        if event.src_path == os.path.abspath(self.args.filename):
+            # Debounce to avoid processing the same change multiple times
+            current_time = time.time()
+            if current_time - self.last_processed > 1:
+                print(f"File {self.args.filename} changed, regenerating PDF...")
+                process_file(self.args, self.file_dir, self.bn)
+                self.last_processed = current_time
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("filename", help="file with description")
+    parser.add_argument("--lang", default="ru")
+    parser.add_argument("--debug", action="store_true")
+    parser.add_argument("--compress", action="store_true")
+    parser.add_argument("--watch", action="store_true", help="Watch input file for changes")
+    parser.add_argument("--font")
+    parser.add_argument("--font_size", type=int, default=14)
+    parser.add_argument(
+        "--pdfsettings",
+        choices=["screen", "ebook", "printer", "prepress", "default"],
+        default="default",
+    )
+    parser.add_argument("--paperwidth", type=float, default=210)
+    parser.add_argument("--paperheight", type=float, default=297)
+    parser.add_argument("--margin_top", type=float, default=5)
+    parser.add_argument("--margin_bottom", type=float, default=5)
+    parser.add_argument("--margin_left", type=float, default=5)
+    parser.add_argument("--margin_right", type=float, default=5)
+    parser.add_argument("--boxwidth", type=float)
+    parser.add_argument("--boxwidthinner", type=float)
+    parser.add_argument("--tikz_mm", type=float, default=2)
+    args = parser.parse_args()
+
+    file_dir = os.path.dirname(os.path.abspath(args.filename))
+    bn, _ = os.path.splitext(os.path.basename(args.filename))
+
+    process_file(args, file_dir, bn)
+    
+    if args.watch:
+        print(f"Watching {args.filename} for changes. Press Ctrl+C to stop.")
+        event_handler = FileChangeHandler(args, file_dir, bn)
+        observer = Observer()
+        observer.schedule(event_handler, path=file_dir, recursive=False)
+        observer.start()
+        try:
+            while True:
+                time.sleep(1)
+        except KeyboardInterrupt:
+            observer.stop()
+        observer.join()
 
 
 if __name__ == "__main__":
