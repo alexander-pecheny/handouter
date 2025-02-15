@@ -5,10 +5,10 @@ import os
 import shutil
 import subprocess
 import time
-from watchdog.observers import Observer
-from watchdog.events import FileSystemEventHandler
 
 from pecheny_utils import get_tectonic_path, install_tectonic
+from watchdog.events import FileSystemEventHandler
+from watchdog.observers import Observer
 
 from handouter.tex_internals import (
     GREYTEXT,
@@ -20,7 +20,7 @@ from handouter.tex_internals import (
     TIKZBOX_INNER,
     TIKZBOX_START,
 )
-from handouter.utils import read_file, replace_ext, write_file, parse_handouts
+from handouter.utils import parse_handouts, read_file, replace_ext, write_file
 
 
 class HandoutGenerator:
@@ -139,7 +139,7 @@ def process_file(args, file_dir, bn):
     tex_contents = HandoutGenerator(args).generate()
     tex_path = os.path.join(file_dir, f"{bn}_{args.lang}.tex")
     write_file(tex_path, tex_contents)
-    
+
     tectonic_path = get_tectonic_path()
     if not tectonic_path:
         print("tectonic is not present, installing it...")
@@ -191,7 +191,7 @@ class FileChangeHandler(FileSystemEventHandler):
         self.file_dir = file_dir
         self.bn = bn
         self.last_processed = 0
-        
+
     def on_modified(self, event):
         if event.src_path == os.path.abspath(self.args.filename):
             # Debounce to avoid processing the same change multiple times
@@ -208,7 +208,9 @@ def main():
     parser.add_argument("--lang", default="ru")
     parser.add_argument("--debug", action="store_true")
     parser.add_argument("--compress", action="store_true")
-    parser.add_argument("--watch", action="store_true", help="Watch input file for changes")
+    parser.add_argument(
+        "--watch", action="store_true", help="Watch input file for changes"
+    )
     parser.add_argument("--font")
     parser.add_argument("--font_size", type=int, default=14)
     parser.add_argument(
@@ -231,7 +233,7 @@ def main():
     bn, _ = os.path.splitext(os.path.basename(args.filename))
 
     process_file(args, file_dir, bn)
-    
+
     if args.watch:
         print(f"Watching {args.filename} for changes. Press Ctrl+C to stop.")
         event_handler = FileChangeHandler(args, file_dir, bn)

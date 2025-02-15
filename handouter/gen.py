@@ -4,6 +4,7 @@ import argparse
 import itertools
 import os
 import re
+from collections import defaultdict
 
 import toml
 from chgksuite.common import get_source_dirs
@@ -21,6 +22,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("filename")
     parser.add_argument("--lang", default="ru")
+    parser.add_argument("--separate", action="store_true")
     args = parser.parse_args()
 
     _, resourcedir = get_source_dirs()
@@ -75,6 +77,7 @@ def main():
             res = {"for_question": q["number"], "text": postprocess(question_text)}
             handouts.append(res)
     result = []
+    result_by_question = defaultdict(list)
     for handout in handouts:
         if "image" in handout:
             key = "image"
@@ -83,14 +86,27 @@ def main():
             key = "text"
             prefix = ""
         value = handout[key]
-        result.append(
+        formatted = (
             f"for_question: {handout['for_question']}\ncolumns: 3\n\n{prefix}{value}"
         )
+        result.append(formatted)
+        result_by_question[handout["for_question"]].append(formatted)
     output_dir = os.path.dirname(os.path.abspath(args.filename))
     bn, _ = os.path.splitext(os.path.basename(args.filename))
     output_fn = os.path.join(output_dir, bn + "_handouts.txt")
     print(f"output filename: {output_fn}")
     write_file(output_fn, "\n---\n".join(result))
+    if args.separate:
+        for k, v in result_by_question.items():
+            if len(v) > 1:
+                for i, cnt in enumerate(v):
+                    output_fn = f"q{k.zfill(2)}_{i + 1}.txt"
+                    print(output_fn)
+                    write_file(output_fn, cnt)
+            else:
+                output_fn = f"q{str(k).zfill(2)}.txt"
+                print(output_fn)
+                write_file(output_fn, v[0])
 
 
 if __name__ == "__main__":
