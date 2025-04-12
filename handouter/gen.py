@@ -100,11 +100,11 @@ def main():
         for k, v in result_by_question.items():
             if len(v) > 1:
                 for i, cnt in enumerate(v):
-                    output_fn = f"q{k.zfill(2)}_{i + 1}.txt"
+                    output_fn = f"{bn}_q{k.zfill(2)}_{i + 1}.txt"
                     print(output_fn)
                     write_file(output_fn, cnt)
             else:
-                output_fn = f"q{str(k).zfill(2)}.txt"
+                output_fn = f"{bn}_q{str(k).zfill(2)}.txt"
                 print(output_fn)
                 write_file(output_fn, v[0])
 
