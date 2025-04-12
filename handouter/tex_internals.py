@@ -1,7 +1,7 @@
 HEADER = r"""
 \documentclass{minimal}
 \usepackage[paperwidth=<PAPERWIDTH>mm,paperheight=<PAPERHEIGHT>mm,top=<MARGIN_TOP>mm,bottom=<MARGIN_BOTTOM>mm,left=<MARGIN_LEFT>mm,right=<MARGIN_RIGHT>mm]{geometry}
-\usepackage{polyglossia}
+\frenchspacing
 \usepackage{fontspec}
 \usepackage{xcolor}
 \usepackage{tikz}
