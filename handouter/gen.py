@@ -87,26 +87,30 @@ def main():
             prefix = ""
         value = handout[key]
         formatted = (
-            f"for_question: {handout['for_question']}\ncolumns: 3\n\n{prefix}{value}"
+            (f"for_question: {handout['for_question']}\n" if not args.separate else "")
+            + f"columns: 3\n\n{prefix}{value}"
         )
         result.append(formatted)
         result_by_question[handout["for_question"]].append(formatted)
     output_dir = os.path.dirname(os.path.abspath(args.filename))
     bn, _ = os.path.splitext(os.path.basename(args.filename))
-    output_fn = os.path.join(output_dir, bn + "_handouts.txt")
-    print(f"output filename: {output_fn}")
-    write_file(output_fn, "\n---\n".join(result))
     if args.separate:
         for k, v in result_by_question.items():
             if len(v) > 1:
                 for i, cnt in enumerate(v):
-                    output_fn = f"{bn}_q{k.zfill(2)}_{i + 1}.txt"
+                    output_fn = os.path.join(
+                        output_dir, f"{bn}_q{k.zfill(2)}_{i + 1}.txt"
+                    )
                     print(output_fn)
                     write_file(output_fn, cnt)
             else:
-                output_fn = f"{bn}_q{str(k).zfill(2)}.txt"
+                output_fn = os.path.join(output_dir, f"{bn}_q{str(k).zfill(2)}.txt")
                 print(output_fn)
                 write_file(output_fn, v[0])
+    else:
+        output_fn = os.path.join(output_dir, bn + "_handouts.txt")
+        print(f"output filename: {output_fn}")
+        write_file(output_fn, "\n---\n".join(result))
 
 
 if __name__ == "__main__":

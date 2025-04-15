@@ -211,7 +211,7 @@ def main():
     parser.add_argument(
         "--watch", action="store_true", help="Watch input file for changes"
     )
-    parser.add_argument("--font")
+    parser.add_argument("--font", "-f")
     parser.add_argument("--font_size", type=int, default=14)
     parser.add_argument(
         "--pdfsettings",
