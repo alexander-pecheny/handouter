@@ -35,7 +35,7 @@ setup(
         "hndt-gen = handouter.gen:main",
         "hndt-pack = handouter.pack:main",
     ]},
-    install_requires=["pecheny_utils>=0.0.7", "watchdog", "toml"],
+    install_requires=["pecheny_utils>=0.0.8", "watchdog", "toml"],
     extras_require={
         "full": ["chgksuite", "pypdf"],
     }
