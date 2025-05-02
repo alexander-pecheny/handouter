@@ -18,11 +18,50 @@ def postprocess(s):
     return s.replace("\\_", "_")
 
 
+def parse_tours_arg(tours_arg):
+    """Parse the tours argument to get the number of questions per tour."""
+    if "*" in tours_arg:
+        # Format: X*Y (X tours with Y questions each)
+        num_tours, questions_per_tour = tours_arg.split("*")
+        return [int(questions_per_tour)] * int(num_tours)
+    else:
+        # Format: X,Y,Z,... (comma-separated list of questions per tour)
+        return [int(x) for x in tours_arg.split(",")]
+def generate_human_readable_file(handouts, output_dir, base_name, tours=None):
+    """Generate a human-readable file with question numbers that have handouts."""
+    question_numbers = sorted([int(h["for_question"]) for h in handouts])
+    
+    content = "ВОПРОСЫ С РАЗДАТОЧНЫМ МАТЕРИАЛОМ:\n\n"
+    content += f"Сквозная нумерация:\n{', '.join(map(str, question_numbers))}\n\n"
+    
+    if tours:
+        content += "По турам:\n"
+        tour_ranges = []
+        start = 1
+        for i, tour_size in enumerate(tours):
+            end = start + tour_size - 1
+            tour_ranges.append((i + 1, start, end))
+            start = end + 1
+        
+        for tour_num, start_q, end_q in tour_ranges:
+            tour_questions = [q for q in question_numbers if start_q <= q <= end_q]
+            if tour_questions:
+                content += f"Тур {tour_num}: {', '.join(map(str, tour_questions))}\n"
+            else:
+                content += f"Тур {tour_num}: нет раздаток\n"
+    
+    output_fn = os.path.join(output_dir, base_name + "_human.txt")
+    write_file(output_fn, content)
+    print(f"Human-readable file: {output_fn}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("filename")
     parser.add_argument("--lang", default="ru")
     parser.add_argument("--separate", action="store_true")
+    parser.add_argument("--human", nargs="?", const=True, 
+                        help="Generate a human-readable file. Optionally specify tour format (e.g., '12,12,12,12' or '4*12')")
     args = parser.parse_args()
 
     _, resourcedir = get_source_dirs()
@@ -94,6 +133,7 @@ def main():
         result_by_question[handout["for_question"]].append(formatted)
     output_dir = os.path.dirname(os.path.abspath(args.filename))
     bn, _ = os.path.splitext(os.path.basename(args.filename))
+    
     if args.separate:
         for k, v in result_by_question.items():
             if len(v) > 1:
@@ -111,6 +151,14 @@ def main():
         output_fn = os.path.join(output_dir, bn + "_handouts.txt")
         print(f"output filename: {output_fn}")
         write_file(output_fn, "\n---\n".join(result))
+    
+    # Generate human-readable file if requested
+    if args.human:
+        tours = None
+        if isinstance(args.human, str):
+            # Parse the tour format from the --human argument
+            tours = parse_tours_arg(args.human)
+        generate_human_readable_file(handouts, output_dir, bn, tours)
 
 
 if __name__ == "__main__":

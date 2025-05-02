@@ -8,6 +8,8 @@
 
 Пример запуска: `hndt --lang ru example/handouts.txt`. Вместо `hndt` можно писать `python -m handouter`.
 
-Помимо утилиты `hndt`, устанавливается утилита `hndt-gen`. Она по chgksuite-файлу с расширением `.4s` генерирует txt-файл в формате handouter. Пример запуска: `hndt-gen packet.4s` → появится файл `packet_handouts.txt`.
+Помимо утилиты `hndt`, устанавливается утилита `hndt-gen`. Она по chgksuite-файлу с расширением `.4s` генерирует txt-файл в формате handouter. Пример запуска: `hndt-gen packet.4s` → появится файл `packet_handouts.txt`.  
+При использовании аргумента `--separate` генерируются файлы для каждой раздатки.  
+При использовании аргумента `--human` генерируется текстовый файл, содержащий список раздаточных материалов в человекочитаемом виде. Можно использовать с информацией о турах, например, `hndt-gen packet.4s --human 15,15,15` или `hndt-gen packet.4s --human 3*15`.
 
 ~~Чтобы работало, надо, чтобы в `PATH` была тулза [tectonic](https://github.com/tectonic-typesetting/tectonic/releases/).~~ Upd.: уже не нужно, теперь тектоник ставится автоматически
