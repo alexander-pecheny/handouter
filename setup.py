@@ -11,7 +11,7 @@ def get_version():
 long_description = """Handouter is a script that wraps tectonic
 to generate handouts for [Chgk](https://en.wikipedia.org/wiki/What%3F_Where%3F_When%3F)
 
-Project home on gitlab: https://gitlab.com/peczony/handouter
+Project home on gitlab: https://code.pecheny.me/pecheny/handouter
 """
 
 
@@ -23,7 +23,7 @@ setup(
     description="Handouter is a script that wraps tectonic to generate handouts for [Chgk](https://en.wikipedia.org/wiki/What%3F_Where%3F_When%3F)",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://gitlab.com/peczony/handouter",
+    url="https://code.pecheny.me/pecheny/handouter",
     classifiers=[
         "Programming Language :: Python :: 3",
         "License :: OSI Approved :: MIT License",
